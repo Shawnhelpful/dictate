@@ -1,0 +1,9 @@
+.build/
+build/
+.DS_Store
+*.p8
+*.p12
+*.key
+*.cer
+*.certSigningRequest
+__pycache__/

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dictate: the talking pill</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#fff;font:15px/1.45 ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;padding:32px 28px 48px}
+main{max-width:1180px;margin:auto}
+h1{font-size:28px;margin:0 0 4px}
+p{margin:0;color:#ffffff99}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
+button{font:600 14px ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;color:#fff;background:#ffffff1a;border:0;border-radius:99px;height:36px;padding:0 18px;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:#1c1c1c;border-radius:20px;overflow:hidden}
+.big{height:128px;display:grid;place-items:center;background:#2b2a28}
+.real{height:60px;display:grid;place-items:center;background:linear-gradient(90deg,#7b6a86,#c39a7c 45%,#42597c);position:relative}
+.real span{position:absolute;left:12px;font-size:11px;color:#ffffffcc}
+.text{padding:14px 18px 18px}
+.text b{font-size:17px}
+.text p{font-size:13px;margin-top:2px}
+canvas{display:block}
+</style></head><body><main>
+<h1>The talking pill</h1><p>Top of each card: enlarged. Bottom strip: the size it really is on your screen.</p>
+<nav id="nav"></nav><div class="grid" id="grid"></div></main>
+<script>
+const A='#5AD7FF',B='#3D6BFF';
+const kinds=[
+ {n:'Now',d:'What you have today, for comparison.',w:119,h:36,bars:15,bw:3,gap:3,max:24,c:'ocean',scroll:1},
+ {n:'1  White',d:'Wispr’s size, white bars.',w:68,h:27,bars:10,bw:2,gap:2,max:15,c:'white'},
+ {n:'2  Ocean',d:'Same small size, blue bars.',w:68,h:27,bars:10,bw:2,gap:2,max:15,c:'ocean'},
+ {n:'3  White to ocean',d:'White when quiet. Bars turn blue as you get louder.',w:68,h:27,bars:10,bw:2,gap:2,max:15,c:'mix'},
+ {n:'4  White, blue edge',d:'White bars. The blue rim glows with your voice.',w:68,h:27,bars:10,bw:2,gap:2,max:15,c:'white',rim:1},
+ {n:'5  Ocean pill',d:'The pill itself is blue, with white bars.',w:68,h:27,bars:10,bw:2,gap:2,max:15,c:'white',fill:1},
+ {n:'6  Tiny',d:'Smaller than Wispr’s, white bars.',w:46,h:20,bars:7,bw:2,gap:2,max:11,c:'white'},
+ {n:'7  Dots',d:'Five white dots that stretch as you talk.',w:60,h:25,bars:5,bw:4,gap:4,max:14,c:'white'},
+ {n:'8  Wave',d:'One smooth line, white into blue.',w:72,h:27,wave:1,c:'ocean'},
+];
+let state='Talking';
+const nav=document.getElementById('nav');
+for(const s of ['Talking','Quiet','Hands-free','Finishing']){const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed',s===state);
+ b.onclick=()=>{state=s;for(const x of nav.children)x.setAttribute('aria-pressed',x===b)};nav.append(b)}
+const all=[];
+for(const k of kinds){const c=document.createElement('div');c.className='card';c.innerHTML='<div class="big"></div><div class="real"><span>real size</span></div><div class="text"><b></b><p></p></div>';
+ c.querySelector('b').textContent=k.n;c.querySelector('p').textContent=k.d;
+ for(const [sel,z] of [['.big',k.w>100?2:2.8],['.real',1]]){const v=document.createElement('canvas'),r=Math.max(2,devicePixelRatio||1),W=k.w+24,H=k.h+16;
+  v.width=W*z*r;v.height=H*z*r;v.style.width=W*z+'px';v.style.height=H*z+'px';c.querySelector(sel).append(v);const g=v.getContext('2d');g.scale(z*r,z*r);all.push([k,g,W,H])}
+ document.getElementById('grid').append(c)}
+// made-up speech: syllables inside phrases, with pauses
+const loud=t=>{if(state==='Quiet')return .03;const p=Math.sin(t*.9)+Math.sin(t*.37+1);const s=Math.pow(Math.abs(Math.sin(t*6.1)*Math.sin(t*3.7+.6)),.7);return Math.max(.03,(p>-.9?1:.05)*(.25+.75*s))};
+const pill=(g,x,y,w,h)=>{g.beginPath();g.roundRect(x,y,w,h,Math.min(w,h)/2)};
+function draw(k,g,W,H,t){
+ g.clearRect(0,0,W,H);const x0=(W-k.w)/2,y0=(H-k.h)/2,cx=W/2,cy=H/2,l=loud(t);
+ const down=g.createLinearGradient(0,cy-k.h*.3,0,cy+k.h*.3);down.addColorStop(0,A);down.addColorStop(1,B);
+ g.save();
+ if(k.rim&&state!=='Finishing'){g.shadowColor=A;g.shadowBlur=(2+10*l)*g.getTransform().a}
+ pill(g,x0,y0,k.w,k.h);
+ if(k.fill){const f=g.createLinearGradient(x0,y0,x0+k.w,y0+k.h);f.addColorStop(0,'#3FB4F5');f.addColorStop(1,B);g.fillStyle=f}else g.fillStyle='#000000f0';
+ g.fill();g.restore();
+ pill(g,x0+.5,y0+.5,k.w-1,k.h-1);g.lineWidth=1;g.strokeStyle=k.rim?'rgba(90,190,255,'+(.45+.55*l)+')':'#ffffff38';g.stroke();
+ if(state==='Finishing'){for(let i=0;i<3;i++){g.globalAlpha=.3+.7*Math.max(0,Math.sin(t*7-i*.9));g.fillStyle=k.c==='ocean'?A:'#fff';g.beginPath();g.arc(cx+(i-1)*7,cy,1.7,0,7);g.fill()}g.globalAlpha=1;return}
+ let mx=cx;
+ if(state==='Hands-free'){ // a small stop square: press the key to finish
+  const s=k.h*.26,room=k.wave?44:k.bars*(k.bw+k.gap)-k.gap;mx=cx+s*.75;const sx=mx-room/2-s-k.h*.17;g.fillStyle=k.fill?'#fff':'#FF9E61';g.beginPath();g.roundRect(sx,cy-s/2,s,s,1.6);g.fill()}
+ if(k.wave){g.beginPath();for(let i=0;i<=44;i++){const u=i/44,e=Math.sin(Math.PI*u)**1.5,y=cy+Math.sin(u*13-t*9)*e*(1+7.5*l);i?g.lineTo(mx-22+i,y):g.moveTo(mx-22+i,y)}
+  const f=g.createLinearGradient(mx-22,0,mx+22,0);f.addColorStop(0,'#fff');f.addColorStop(1,'#4FA3FF');g.strokeStyle=f;g.lineWidth=2;g.lineCap='round';g.stroke();return}
+ const span=k.bars*(k.bw+k.gap)-k.gap;
+ for(let i=0;i<k.bars;i++){const mid=1-Math.abs((i+.5)/k.bars*2-1);
+  const v=k.scroll?loud(t-(k.bars-i)*.06):loud(t-Math.abs(i-(k.bars-1)/2)*.035)*(.45+.55*mid)*(.72+.28*Math.sin(t*11+i*2.1));
+  const base=k.bars===5?4:k.scroll?4:3,h=base+(k.max-base)*Math.max(0,Math.min(1,v));
+  g.fillStyle=k.c==='white'?'#fff':k.c==='ocean'?down:`color-mix(in oklab, ${A} ${Math.round(Math.min(1,v*1.5)*100)}%, white)`;
+  pill(g,mx-span/2+i*(k.bw+k.gap),cy-h/2,k.bw,h);g.fill()}
+}
+const at=new URLSearchParams(location.search);if(at.get('state'))[...nav.children].find(b=>b.textContent===at.get('state'))?.click();
+(function tick(ms){for(const a of all)draw(...a,(at.has('t')?+at.get('t'):ms/1000));requestAnimationFrame(tick)})(performance.now());
+</script></body></html>
