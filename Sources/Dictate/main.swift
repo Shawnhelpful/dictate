@@ -90,13 +90,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 signal(SIGPIPE, SIG_IGN)  // the engine going away mid-write is an error to handle, not a reason to quit
 let arguments = CommandLine.arguments
 if arguments.contains("--check-keys") { exit(Hotkey.check() ? 0 : 1) }
+if arguments.contains("--check-words") { exit(DevWords.check() ? 0 : 1) }
+if arguments.count == 3, arguments[1] == "--fix-words" {
+    // Dictate --fix-words file.txt: each line as the developer words setting would write it.
+    let lines = (try? String(contentsOfFile: arguments[2], encoding: .utf8))?.components(separatedBy: "\n") ?? []
+    lines.forEach { print(DevWords.fix($0)) }
+    exit(0)
+}
 if arguments.count == 3, arguments[1] == "--check" {
     // Dictate --check file.wav: runs a recording through the app's own engine code, for testing.
     let store = Store(), engine = Engine()
     engine.start()
     engine.transcribe(URL(fileURLWithPath: arguments[2]), language: store.language, clean: store.clean) { r in
         switch r {
-        case .success(let t): print(store.fixWords(t)); exit(0)
+        case .success(let t): print(store.finished(t)); exit(0)
         case .failure(let e): print("FAILED: \(e.localizedDescription)"); exit(1)
         }
     }

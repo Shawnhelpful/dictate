@@ -190,7 +190,7 @@ final class Dictation: ObservableObject {
             switch result {
             case .success(let raw):
                 try? FileManager.default.removeItem(at: file)
-                let text = self.store.fixWords(raw.trimmingCharacters(in: .whitespacesAndNewlines))
+                let text = self.store.finished(raw)
                 guard !text.isEmpty else { self.settle("Didn't hear anything"); return }
                 if paste { Paster.paste(text + " ") } else { Paster.copy(text) }
                 pasted()

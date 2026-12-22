@@ -41,6 +41,7 @@ final class Store: ObservableObject {
     @Published var doubleTap: Bool { didSet { d.set(doubleTap, forKey: "doubleTap") } }
     @Published var language: String { didSet { d.set(language, forKey: "language") } }
     @Published var clean: Bool { didSet { d.set(clean, forKey: "clean") } }
+    @Published var devWords: Bool { didSet { d.set(devWords, forKey: "devWords") } }
     @Published var micID: String { didSet { d.set(micID, forKey: "micID") } }
     @Published var keepHistory: Bool { didSet { d.set(keepHistory, forKey: "keepHistory") } }
     @Published var replacements: [Replacement] {
@@ -59,6 +60,7 @@ final class Store: ObservableObject {
         doubleTap = d.object(forKey: "doubleTap") as? Bool ?? true
         language = d.string(forKey: "language") ?? "en"
         clean = d.object(forKey: "clean") as? Bool ?? true
+        devWords = d.object(forKey: "devWords") as? Bool ?? true
         micID = d.string(forKey: "micID") ?? ""
         keepHistory = d.object(forKey: "keepHistory") as? Bool ?? true
         replacements = d.data(forKey: "replacements").flatMap { try? JSONDecoder().decode([Replacement].self, from: $0) } ?? []
@@ -102,6 +104,12 @@ final class Store: ObservableObject {
         guard let data = try? JSONEncoder().encode(history) else { return }
         try? data.write(to: historyFile, options: .atomic)
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: historyFile.path)
+    }
+
+    /// What the engine heard, as it should be written. The user's own words come last, so they win.
+    func finished(_ raw: String) -> String {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return fixWords(devWords && ["en", "auto"].contains(language) ? DevWords.fix(text) : text)
     }
 
     /// The user's own words: every whole-word match of `heard`, whatever its capitals, becomes `write`.

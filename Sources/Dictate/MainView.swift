@@ -372,6 +372,10 @@ struct SettingsView: View {
                 row("globe", "Language") { Choice(name: "Language", options: languages, chosen: $store.language) }
                 line
                 row("sparkles", "Tidy up my speech", "Leaves out ums and repeated words") { Toggle("Tidy up my speech", isOn: $store.clean) }
+                line
+                row("chevron.left.forwardslash.chevron.right", "Developer words", "Writes git ignore, /videos and --force the way you'd type them") {
+                    Toggle("Developer words", isOn: $store.devWords)
+                }
             }
             .card()
         }
