@@ -92,9 +92,9 @@ let arguments = CommandLine.arguments
 if arguments.contains("--check-keys") { exit(Hotkey.check() ? 0 : 1) }
 if arguments.contains("--check-words") { exit(DevWords.check() ? 0 : 1) }
 if arguments.count == 3, arguments[1] == "--fix-words" {
-    // Dictate --fix-words file.txt: each line as the developer words setting would write it.
+    // Dictate --fix-words file.txt: each line with the developer words and app names fixed.
     let lines = (try? String(contentsOfFile: arguments[2], encoding: .utf8))?.components(separatedBy: "\n") ?? []
-    lines.forEach { print(DevWords.fix($0)) }
+    lines.forEach { print(AppNames.fix(DevWords.fix($0))) }
     exit(0)
 }
 if arguments.count == 3, arguments[1] == "--check" {

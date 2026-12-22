@@ -109,7 +109,8 @@ final class Store: ObservableObject {
     /// What the engine heard, as it should be written. The user's own words come last, so they win.
     func finished(_ raw: String) -> String {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        return fixWords(devWords && ["en", "auto"].contains(language) ? DevWords.fix(text) : text)
+        guard ["en", "auto"].contains(language) else { return fixWords(text) }
+        return fixWords(AppNames.fix(devWords ? DevWords.fix(text) : text))
     }
 
     /// The user's own words: every whole-word match of `heard`, whatever its capitals, becomes `write`.

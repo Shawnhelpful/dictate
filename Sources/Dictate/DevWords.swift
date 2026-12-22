@@ -55,7 +55,7 @@ enum DevWords {
         (#"\b(?:chmod|hmod|ch mod)\b"#, "chmod"), (#"\bpytest\b"#, "pytest"),
         (#"\ba sync await\b"#, "async await"), (#"\btype script\b"#, "TypeScript"), (#"\bjava script\b"#, "JavaScript"),
         (#"\btail wind css\b"#, "Tailwind CSS"), (#"\bweb hook(s?)\b"#, "webhook$1"),
-        (#"\bpost hog\b"#, "PostHog"), (#"\bmod security\b"#, "ModSecurity"),
+        (#"\bmod security\b"#, "ModSecurity"),
         (#"\buse state hook"#, "useState hook"), (#"\buse effect hook"#, "useEffect hook"), (#"\buse ref hook"#, "useRef hook"),
         (#"\buse memo hook"#, "useMemo hook"), (#"\buse callback hook"#, "useCallback hook"), (#"\buse context hook"#, "useContext hook"),
         // One word for joinSymbols.
@@ -222,13 +222,15 @@ enum DevWords {
             "The at sign is missing.", "He's an actor slash singer.", "I have to do comments today.", "My parents open at nine.",
         ]
         var bad = 0
-        for (said, want) in changed + same.map({ ($0, $0) }) where fix(said) != want {
+        let all = changed + AppNames.changed + (same + AppNames.same).map { ($0, $0) }
+        func fix(_ t: String) -> String { AppNames.fix(DevWords.fix(t)) }
+        for (said, want) in all where fix(said) != want {
             bad += 1
             print("WRONG  \(said)\n  got  \(fix(said))\n  want \(want)")
         }
         // Fixing twice must change nothing more.
-        for (_, want) in changed where fix(want) != want { bad += 1; print("NOT STABLE  \(want) -> \(fix(want))") }
-        print(bad == 0 ? "all \(changed.count + same.count) fine" : "\(bad) wrong")
+        for (_, want) in all where fix(want) != want { bad += 1; print("NOT STABLE  \(want) -> \(fix(want))") }
+        print(bad == 0 ? "all \(all.count) fine" : "\(bad) wrong")
         return bad == 0
     }
 }
