@@ -9,7 +9,8 @@ Mac by Cohere Transcribe 2.0 (free, Apache 2.0); nothing is sent anywhere.
 - `Dictate --check file.wav` (16 kHz mono) runs a recording through the engine; `Dictate --pictures folder` draws the window;
   `Dictate --check-keys` tests the shortcuts with made-up key presses, and
   `Dictate --check-words` the developer words ("get ignore" to git ignore, "forward slash videos" to /videos: `DevWords.swift`)
-  and app names ("Chat GPT" to ChatGPT: `AppNames.swift`).
+  and app names ("Chat GPT" to ChatGPT: `AppNames.swift`)
+  and spoken quotes ("quote unquote fail" to "fail": `Quotes.swift`).
 
 `Sources/Dictate/Dictation.swift` is the flow (key, record, transcribe, paste). `Engine.swift` keeps `engine/worker.py`
 running so the model stays loaded. History, failed recordings and `engine.log` are in `~/Library/Application Support/Dictate`.

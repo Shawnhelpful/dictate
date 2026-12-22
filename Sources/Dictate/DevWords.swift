@@ -34,7 +34,7 @@ enum DevWords {
         // Files and addresses.
         (#"\b([\w-]+) dot (php|js|ts|tsx|jsx|mjs|json|md|py|css|scss|html|sh|yml|yaml|toml|sql|txt|swift|env|local|com|dev|io)\b"#, "$1.$2"),
         (#"\bdot env\b"#, ".env"),
-        (#"\b(claude|claw|clawed|cloud|clod)\.md\b"#, "CLAUDE.md"),
+        (#"\b(claude|claw|clawed|cloud|clod|clock|close)\.md\b"#, "CLAUDE.md"),
         (#"\blocal ?host(?: colon |: ?| )(\d{2,5})\b"#, "localhost:$1"),
         (#"\b(php|node|npm|git|python|composer)-version\b"#, "$1 --version"),
         (#"\b(node|next|vue) js\b"#, "$1.js"),
@@ -48,7 +48,6 @@ enum DevWords {
         (#"\bsequel (?=(query|queries|database|table|server|statement|injection)\b)"#, "SQL "),
         (#"\bjason (?=(file|object|response|data|body|array|string|payload)\b)"#, "JSON "), (#"\.jason\b"#, ".json"),
         (#"\bo auth\b"#, "OAuth"), (#"\bauth middle ?way\b"#, "auth middleware"),
-        (#"\b(clawed|clod|claude) code\b"#, "Claude Code"),
         (#"\bnpx\b"#, "npx"), (#"\bnpm\b"#, "npm"),
         (#"\bsq lite\b"#, "SQLite"), (#"\bpost gres\b"#, "Postgres"), (#"\bversal\b"#, "Vercel"),
         (#"\b(?:(?:and|an|en) gin(?:x|ks)|engine x|ginx)\b"#, "nginx"),
@@ -222,8 +221,8 @@ enum DevWords {
             "The at sign is missing.", "He's an actor slash singer.", "I have to do comments today.", "My parents open at nine.",
         ]
         var bad = 0
-        let all = changed + AppNames.changed + (same + AppNames.same).map { ($0, $0) }
-        func fix(_ t: String) -> String { AppNames.fix(DevWords.fix(t)) }
+        let all = changed + AppNames.changed + Quotes.changed + (same + AppNames.same + Quotes.same).map { ($0, $0) }
+        func fix(_ t: String) -> String { fixSpeech(t) }
         for (said, want) in all where fix(said) != want {
             bad += 1
             print("WRONG  \(said)\n  got  \(fix(said))\n  want \(want)")

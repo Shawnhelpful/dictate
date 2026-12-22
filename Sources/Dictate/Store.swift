@@ -110,7 +110,7 @@ final class Store: ObservableObject {
     func finished(_ raw: String) -> String {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard ["en", "auto"].contains(language) else { return fixWords(text) }
-        return fixWords(AppNames.fix(devWords ? DevWords.fix(text) : text))
+        return fixWords(fixSpeech(text, developer: devWords))
     }
 
     /// The user's own words: every whole-word match of `heard`, whatever its capitals, becomes `write`.
