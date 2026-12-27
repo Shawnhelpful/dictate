@@ -26,9 +26,13 @@ cat > "$APP/Contents/Info.plist" <<'P'
 	<key>NSMicrophoneUsageDescription</key><string>Dictate turns what you say into text, on this Mac.</string>
 </dict></plist>
 P
-# A real certificate, always the same one: macOS ties the Microphone and Accessibility permissions to it,
-# so they survive a rebuild.
-codesign --force --sign "${DICTATE_SIGN:--}" "$APP"
+# Sign with a real certificate, always the same one: macOS ties the Microphone and Accessibility permissions to it,
+# so they survive a rebuild. Its name or fingerprint (security find-identity -v -p codesigning) goes in .signing, which
+# is not in git, or in DICTATE_SIGN. Without one the app still works on this Mac, but asks for the permissions again after a rebuild.
+SIGN="${DICTATE_SIGN:-}"
+[ -n "$SIGN" ] || [ ! -f .signing ] || SIGN="$(tr -d '\n' < .signing)"
+[ -n "$SIGN" ] || echo "No certificate in .signing: macOS will ask for the permissions again after each rebuild."
+codesign --force --sign "${SIGN:--}" "$APP"
 if [ "${1:-}" = "--install" ]; then
 	# Ask the running copy to quit and wait until it has, or `open` would only bring the old one forward.
 	RUNNING='^/Applications/Dictate.app/Contents/MacOS/Dictate$'

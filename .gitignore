@@ -7,3 +7,4 @@ build/
 *.cer
 *.certSigningRequest
 __pycache__/
+.signing
