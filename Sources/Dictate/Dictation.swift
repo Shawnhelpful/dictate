@@ -55,7 +55,9 @@ final class Dictation: ObservableObject {
     }
 
     func askForAccessibility() {
+        // Puts Dictate in the list, but macOS shows its own prompt only the first time, so also open the page itself.
         AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
+        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
 
     // MARK: Shortcuts

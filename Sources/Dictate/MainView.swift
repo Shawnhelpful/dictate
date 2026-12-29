@@ -92,7 +92,7 @@ struct MainView: View {
             notice("Dictate needs to hear you", "Allow the microphone.", "Allow") { app.askForMicrophone() }
         }
         if !app.canType, !Store.preview {
-            notice("Dictate needs to type for you", "In System Settings, switch on Dictate under Accessibility. It is how the key works in every app and how your words get pasted.", "Open") { app.askForAccessibility() }
+            notice("Dictate needs to type for you", "In System Settings, add Dictate under System & App Protection Override (called Accessibility before macOS 27.3). It is how the key works in every app and how your words get pasted.", "Open") { app.askForAccessibility() }
         }
         if engine.state == .failed {
             notice("Dictate stopped listening", "Start it again and carry on.", "Start") { engine.retry() }
